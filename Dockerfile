@@ -6,7 +6,7 @@ RUN git clone --depth 1 --branch "${DNSCRYPT_PROXY_VERSION}" https://github.com/
 WORKDIR /src/dnscrypt-proxy
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/dnscrypt-proxy .
 
-FROM alpine:3.20
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates
 COPY --from=builder /out/dnscrypt-proxy /usr/local/bin/dnscrypt-proxy
 ENTRYPOINT ["/usr/local/bin/dnscrypt-proxy"]
