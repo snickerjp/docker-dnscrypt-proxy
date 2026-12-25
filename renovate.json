@@ -1,0 +1,39 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests"
+  ],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "minimumReleaseAge": "3 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update DNSCRYPT_PROXY_VERSION in Dockerfile from GitHub Releases",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "ARG\\s+DNSCRYPT_PROXY_VERSION=\"?(?<currentValue>[^\"\\s]+)\"?"
+      ],
+      "depNameTemplate": "DNSCrypt/dnscrypt-proxy",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "ベースイメージの digest/patch 更新は自動マージ",
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["digest", "patch", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "dnscrypt-proxy の patch 更新は自動マージ",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["DNSCrypt/dnscrypt-proxy"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    }
+  ]
+}
